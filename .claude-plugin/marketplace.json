@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "purr-review",
+  "description": "Free Claude Code plugins built on the Purr Review channel.",
+  "owner": { "name": "Purr Review" },
+  "plugins": [
+    {
+      "name": "layer-scroll",
+      "description": "Turn image layers (Nano Banana 3 or any layer tool) into a scroll-animated product page.",
+      "version": "0.1.0",
+      "author": { "name": "Purr Review" },
+      "source": "./plugins/layer-scroll",
+      "category": "design",
+      "homepage": "https://github.com/tacodevtripa/purr-review/tree/main/plugins/layer-scroll"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "layer-scroll",
+  "description": "Turn one image split into layers (Nano Banana 3 or any layer tool) into a scroll-animated product page. Checks the layers, then builds a zero-dependency HTML page.",
+  "version": "0.1.0",
+  "author": { "name": "Purr Review" },
+  "homepage": "https://github.com/tacodevtripa/purr-review/tree/main/plugins/layer-scroll",
+  "repository": "https://github.com/tacodevtripa/purr-review",
+  "license": "MIT",
+  "keywords": ["scroll", "animation", "landing-page", "layers", "nano-banana"]
+}

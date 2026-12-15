@@ -9,7 +9,7 @@
     {
       "name": "layer-scroll",
       "description": "Turn image layers (Nano Banana 3 or any layer tool) into a scroll-animated product page, from a simple layer pull-apart to a piece-by-piece assembly.",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "author": {
         "name": "Purr Review"
       },

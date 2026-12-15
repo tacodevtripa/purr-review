@@ -43,8 +43,9 @@ This plugin is a starting point, not a finished product. Fork it, copy it into y
 
 | You want | Change |
 |---|---|
-| A different motion (slide in, spin, stagger) | The keyframes in the template's `CONFIG` block: `{ at, x, y, z, scale, rotate, rx, ry, opacity, blur }` per layer |
-| Parts that fly in and lock together | `fly(from, start, end, blur)` per layer, like `examples/camera` |
+| A different motion (slide in, spin, stagger) | The keyframes in the template's `CONFIG` block: `{ at, x, y, z, scale, rotate, rx, ry, opacity, blur, ease, motionBlur }` per layer |
+| Parts that fly in and lock together | `fly(from, start, end, blur)` per layer, like `examples/camera`; give the parts nearly the same start and end so they come together at once |
+| A softer or snappier scroll | `smoothing` in `CONFIG`: seconds the scene takes to catch up with the scroll (0 = none) |
 | Part names that pop up | `CONFIG.labels`: a point, an offset and when to show it |
 | More or fewer layers | Add or remove `CONFIG.layers` entries; the checker takes any number of layers |
 | A longer or shorter scroll | `.scene { height: 420vh }` in the template |
@@ -59,6 +60,7 @@ Built something better? Open a pull request or share it with us. See [CONTRIBUTI
 
 ## Changelog
 
+- 0.3.0: fluid motion: each `fly()` flight is one unbroken move (0.2 stopped every part halfway), motion blur follows the part's speed, a smoother default ease with an `ease` choice per key, and `smoothing` so wheel scrolling glides. The camera example now snaps together in one flick of the wheel, every part at once. Fixes: labels and captions that run to the end of the scene stay fully visible, and the stage no longer adds a horizontal scrollbar where scrollbars take up space (Windows).
 - 0.2.0: assemble mode: depth, tilt and motion blur keys, `fly()`, part labels, parts spin around their own centre; camera example.
 - 0.1.0: pull-apart template, layer checker, AURA example.
 

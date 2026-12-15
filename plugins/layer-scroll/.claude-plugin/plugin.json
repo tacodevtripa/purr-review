@@ -1,7 +1,7 @@
 {
   "name": "layer-scroll",
   "description": "Turn one image split into layers (Nano Banana 3 or any layer tool) into a scroll-animated product page: pull the layers apart, or assemble a product piece by piece. Checks the layers, then builds a zero-dependency HTML page.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": {
     "name": "Purr Review"
   },

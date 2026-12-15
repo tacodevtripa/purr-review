@@ -5,28 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>LUMEN — retro mirrorless camera</title>
 <!--
-  layer-scroll template v0.2: a scroll-driven product page built from image layers.
+  layer-scroll template v0.3: a scroll-driven product page built from image layers.
   No build step and no dependencies. Edit only the CONFIG block and the copy.
 
   How it works: the stage is a sticky 16:9 box. Every layer is a full-canvas image stacked in order
   (background first). While you scroll through the scene, each layer moves between the keyframes in
   CONFIG.layers[i].keys. Progress p runs from 0 (the scene reaches the top) to 1 (the scene ends).
 
-  A key is { at, x, y, z, scale, rotate, rx, ry, opacity, blur }:
+  A key is { at, x, y, z, scale, rotate, rx, ry, opacity, blur, ease, motionBlur }:
     at       scroll progress 0..1
     x, y     move, in % of the stage
     z        depth in px (towards the viewer is positive; needs CONFIG.perspective)
     scale    1 = original size
     rotate   spin in degrees; rx / ry tilt around the horizontal / vertical axis
     opacity  0..1
-    blur     motion blur in px
+    blur     blur in px
+    ease     how the move into this key speeds up and slows down: "smooth" (default), "cubic", "out", "linear"
+    motionBlur  px of blur at top speed on the move into this key; it fades as the part slows
   Omitted values keep their defaults (0, 0, 0, 1, 0, 0, 0, 1, 0). Values are eased between keys.
+  For a fluid page, let flights overlap: start the next part before the last one lands.
 
   Each layer spins and scales around its own part (found from the image's transparent pixels), not
   around the middle of the canvas. Set origin: [x%, y%] on a layer to choose the point yourself.
 
-  fly(from, start, end, blur) writes the keys for a part that waits in the "from" pose, then lands in its
-  place between progress start and end. Labels point at a spot on the stage between from and to.
+  fly(from, start, end, blur) writes the keys for a part that waits in the "from" pose, then glides into its
+  place between progress start and end in one unbroken move. Labels point at a spot on the stage between from and to.
   Captions are the .caption elements below; set their data-from / data-to to when they show.
 -->
 <style>
@@ -35,7 +38,7 @@
   body { background: var(--paper); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
   .scene { height: 420vh; position: relative; }
   .sticky { position: sticky; top: 0; height: 100vh; display: grid; place-items: center; overflow: hidden; }
-  .stage { position: relative; width: min(100vw, 100vh * 16 / 9); aspect-ratio: 16 / 9; overflow: hidden; isolation: isolate; }
+  .stage { position: relative; width: min(100%, 100vh * 16 / 9); aspect-ratio: 16 / 9; overflow: hidden; isolation: isolate; }
   .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
                will-change: transform, opacity, filter; pointer-events: none; user-select: none; }
   .label { position: absolute; z-index: 50; opacity: 0; pointer-events: none; font-weight: 700;
@@ -62,7 +65,7 @@
       <div class="stage" id="stage"></div>
       <!-- captions: [data-from, data-to] in scroll progress -->
       <div class="caption" data-from="-0.1" data-to="0.05">Scroll to build it.</div>
-      <div class="caption" data-from="0.9" data-to="1.01">One photo. Seven layers. One camera.</div>
+      <div class="caption" style="top: 5vh; bottom: auto" data-from="0.86" data-to="1.01">One photo. Seven layers. One camera.</div>
     </div>
   </section>
 
@@ -73,35 +76,34 @@
   </section>
 
 <script>
-/* fly(from, start, end, blur): wait in the "from" pose, then land in place between start and end.
-   blur (px, optional) peaks halfway through the flight, like motion blur. */
-const fly = (from, start, end, blur = 0) => {
-  const half = Object.fromEntries(Object.entries(from).map(([k, v]) => [k, k === "scale" || k === "opacity" ? (v + 1) / 2 : v / 2]));
-  const mid = blur ? [{ at: (start + end) / 2, ...half, blur }] : [];
-  return [{ at: 0, ...from }, { at: start, ...from }, ...mid, { at: end }];
-};
+/* fly(from, start, end, blur): wait in the "from" pose, then glide into place between start and end in one
+   unbroken move. blur (px, optional) is motion blur: it rises and falls with the part's speed. */
+const fly = (from, start, end, blur = 0) =>
+  [{ at: 0, ...from }, { at: start, ...from }, { at: end, ...(blur ? { motionBlur: blur } : {}) }];
 
 /* ---- CONFIG: the only part to edit ---------------------------------------------------------- */
 const CONFIG = {
-  sceneHeight: "640vh",   // longer = slower scroll
+  sceneHeight: "260vh",   // longer = slower scroll; this one builds in a single flick of the wheel
   perspective: 1400,      // px; lets z, rx and ry add depth
+  smoothing: 0.15,        // seconds the scene takes to catch up with the scroll; 0 = no glide
   layers: [
-    // bottom to top. The page opens with the camera in pieces (an exploded view) and assembles as you scroll.
+    // bottom to top. The page opens with the camera in pieces (an exploded view) and snaps together as you scroll.
     { src: "layers/background.png", keys: [{ at: 0, scale: 1.12 }, { at: 1 }] },
-    { src: "layers/text.png",  keys: fly({ y: 14, scale: 1.25, opacity: 0 }, 0.76, 0.9, 6) },
-    { src: "layers/body.png",  keys: fly({ scale: 0.82, rotate: -6, rx: 18, z: -150 }, 0.06, 0.22, 2) },
-    { src: "layers/flash.png", keys: fly({ y: -30, rotate: -25 }, 0.52, 0.64, 4) },
-    { src: "layers/lens.png",  keys: fly({ x: 17, y: -6, rotate: 20, ry: -25 }, 0.22, 0.38, 4) },
-    { src: "layers/hood.png",  keys: fly({ x: 19, y: -34, rotate: 160 }, 0.37, 0.52, 3) },   // spins on, like a real hood
-    { src: "layers/strap.png", keys: fly({ x: -25, y: -5, rotate: -30 }, 0.62, 0.74, 3) },
+    // All parts fly together, a few hundredths apart, and lock into place by 0.85.
+    { src: "layers/text.png",  keys: fly({ y: 14, scale: 1.25, opacity: 0 }, 0.15, 0.85, 3) },
+    { src: "layers/body.png",  keys: fly({ scale: 0.82, rotate: -6, rx: 18, z: -150 }, 0, 0.72) },
+    { src: "layers/flash.png", keys: fly({ y: -30, rotate: -25 }, 0.06, 0.77, 2) },
+    { src: "layers/lens.png",  keys: fly({ x: 17, y: -6, rotate: 20, ry: -25 }, 0.02, 0.75, 2) },
+    { src: "layers/hood.png",  keys: fly({ x: 19, y: -34, rotate: 160 }, 0.04, 0.78, 2) },   // spins on, like a real hood
+    { src: "layers/strap.png", keys: fly({ x: -25, y: -5, rotate: -30 }, 0.03, 0.76, 2) },
   ],
   // callouts: point = [x%, y%] on the stage, text offset dx/dy in % of the stage, shown between from and to
   labels: [
-    { text: "Body",         point: [48, 60], dx: -14, dy: -20, from: 0.21, to: 0.35 },
-    { text: "Zoom lens",    point: [58, 66], dx: 16,  dy: -24, from: 0.37, to: 0.5 },
-    { text: "Lens hood",    point: [66, 72], dx: 14,  dy: 12,  from: 0.51, to: 0.63 },
-    { text: "Pop-up flash", point: [59, 37], dx: 14,  dy: -16, from: 0.63, to: 0.74 },
-    { text: "Wrist strap",  point: [31, 74], dx: -12, dy: 8,  from: 0.73, to: 0.86 },
+    { text: "Body",         point: [48, 60], dx: -14, dy: -20, from: 0.86, to: 1.01 },
+    { text: "Zoom lens",    point: [58, 66], dx: 16,  dy: -24, from: 0.87, to: 1.01 },
+    { text: "Lens hood",    point: [66, 72], dx: 14,  dy: 12,  from: 0.88, to: 1.01 },
+    { text: "Pop-up flash", point: [59, 37], dx: 14,  dy: -16, from: 0.89, to: 1.01 },
+    { text: "Wrist strap",  point: [31, 74], dx: -12, dy: 8,  from: 0.9, to: 1.01 },
   ],
 };
 /* --------------------------------------------------------------------------------------------- */
@@ -158,7 +160,14 @@ function placeLabels() {
 }
 
 const DEF = { x: 0, y: 0, z: 0, scale: 1, rotate: 0, rx: 0, ry: 0, opacity: 1, blur: 0 };
-const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // easeInOutCubic
+/* Easing of a segment, named by the key that ends it (ease: "smooth" by default).
+   Each returns [how far along, speed as a share of its top speed]. */
+const EASE = {
+  smooth: u => [u * u * u * (u * (6 * u - 15) + 10), 16 * u * u * (1 - u) * (1 - u)],   // starts and stops without a jolt
+  cubic:  u => [u < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2, u < 0.5 ? 4 * u * u : (2 - 2 * u) ** 2],
+  out:    u => [1 - (1 - u) ** 3, (1 - u) ** 2],                                       // fast start, soft landing
+  linear: u => [u, 1],
+};
 const clamp01 = v => Math.min(1, Math.max(0, v));
 
 function sample(keys, p) {
@@ -167,9 +176,10 @@ function sample(keys, p) {
   for (let i = 0; i < k.length - 1; i++) {
     const a = k[i], b = k[i + 1];
     if (p <= b.at) {
-      const t = ease((p - a.at) / (b.at - a.at || 1));
+      const [t, speed] = (EASE[b.ease] || EASE.smooth)(clamp01((p - a.at) / (b.at - a.at || 1)));
       const out = {};
       for (const f of Object.keys(DEF)) out[f] = a[f] + (b[f] - a[f]) * t;
+      out.blur += (b.motionBlur || 0) * speed;
       return out;
     }
   }
@@ -181,10 +191,10 @@ function progress() {
   return clamp01(-r.top / (r.height - innerHeight));
 }
 
-const fadeIn = (p, a, b, f = 0.04) => clamp01(Math.min((p - a) / f, (b - p) / f));
+/* Opacity of a label or caption shown between a and b; one that runs to the end (b >= 1) stays on. */
+const fadeIn = (p, a, b, f = 0.04) => clamp01(Math.min((p - a) / f, b >= 1 ? 1 : (b - p) / f));
 
-function render() {
-  const p = progress();
+function render(p) {
   CONFIG.layers.forEach((l, i) => {
     const v = sample(l.keys, p);
     imgs[i].style.transform =
@@ -196,13 +206,24 @@ function render() {
   for (const c of captions) c.style.opacity = fadeIn(p, +c.dataset.from, +c.dataset.to, 0.05);
 }
 
-let queued = false;
-addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); }); } }, { passive: true });
-addEventListener("resize", () => { placeLabels(); render(); });
+/* The scene follows the scroll with a short glide (CONFIG.smoothing seconds), so wheel steps do not jump. */
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let shown = progress(), last = 0, running = false;
+function tick(now) {
+  const target = progress(), tau = reduced ? 0 : CONFIG.smoothing || 0;
+  const onePx = 1 / Math.max(1, scene.offsetHeight - innerHeight);
+  const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
+  last = now;
+  if (Math.abs(target - shown) > onePx) shown = tau ? shown + (target - shown) * (1 - Math.exp(-dt / tau)) : target;
+  render(shown);
+  if (Math.abs(target - shown) > onePx) requestAnimationFrame(tick); else { running = false; last = 0; }
+}
+addEventListener("scroll", () => { if (!running) { running = true; requestAnimationFrame(tick); } }, { passive: true });
+addEventListener("resize", () => { placeLabels(); render(shown); });
 placeLabels();
-render();
-/* For recording and testing: window.layerScroll.at(p) jumps to progress p. */
-window.layerScroll = { at: p => { const r = scene.offsetTop + p * (scene.offsetHeight - innerHeight); scrollTo(0, r); render(); } };
+render(shown);
+/* For recording and testing: window.layerScroll.at(p) jumps straight to progress p, with no glide. */
+window.layerScroll = { at: p => { scrollTo(0, scene.offsetTop + p * (scene.offsetHeight - innerHeight)); shown = clamp01(p); render(shown); } };
 </script>
 </body>
 </html>

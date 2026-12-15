@@ -36,6 +36,23 @@ Open http://localhost:8000 and scroll.
 
 The example's layers come from the free Gemini app (Nano Banana 3), asked to split the image into a background, the text, the headphones and the pedestal as full-size transparent PNGs. Any tool that gives full-canvas layers works. The prompt is in `SKILL.md`.
 
+## Make it yours
+
+This plugin is a starting point, not a finished product. Fork it, copy it into your own project, or just ask Claude to change it for you. Some places to start:
+
+| You want | Change |
+|---|---|
+| A different motion (slide in, spin, stagger) | The keyframes in the template's `CONFIG` block: `{ at, x, y, scale, rotate, opacity }` per layer |
+| More or fewer layers | Add or remove `CONFIG.layers` entries; the checker takes any number of layers |
+| A longer or shorter scroll | `.scene { height: 420vh }` in the template |
+| Your brand | `--ink`, `--accent`, `--paper`, the captions and the copy section |
+| A stricter or looser layer check | `MAX_MEAN_DIFF`, `OFF_LEVEL` and `MAX_OFF_SHARE` at the top of `check_layers.py` |
+| A different workflow | `SKILL.md` is plain English: edit the steps and Claude follows the new ones |
+
+Good first prompt after installing: "Use layer-scroll, but make the layers fly in from the sides one at a time."
+
+Built something better? Open a pull request or share it with us. See [CONTRIBUTING](../../CONTRIBUTING.md).
+
 ## Tests
 
 ```bash

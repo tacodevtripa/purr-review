@@ -46,6 +46,10 @@ Look at every layer yourself as well. The checker cannot see whether hidden part
 4. Serve the folder (`python3 -m http.server`) and open it. `window.layerScroll.at(0.5)` in the console jumps to the middle of the scroll.
 5. Check the page at p = 0, 0.2, 0.5, 0.9 and the copy below, at a laptop size (1280x720) and a phone size. Fix clipped objects or captions over the product before handing it over.
 
+## Adapting it
+
+The template and keyframes are a base. When the user asks for something different (another motion, more layers, a vertical stage, a different reveal), change the template to fit: the `CONFIG` block, the `.scene` height, the stage aspect ratio, the captions. Keep the layer check and the visual check at the end.
+
 ## Example
 
 `plugins/layer-scroll/examples/aura/` in the tacodevtripa/purr-review repo holds a finished page: an AI-generated headphone photo, its four Nano Banana 3 layers and the filled template.
